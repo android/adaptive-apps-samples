@@ -27,8 +27,8 @@ profileinstaller = "1.4.1"
 uiautomator = "2.3.0"
 rules = "1.7.0"
 window = "1.5.0"
-xr = "1.0.0-alpha07"
-xr-material3 = "1.0.0-alpha11"
+xr-scenecore = "1.0.1"
+xr-compose = "1.0.0-rc02"
 screenshot = "0.0.1-alpha13"
 ui-tooling-preview = "1.10.0"
 ui-tooling = "1.10.0"
@@ -74,9 +74,8 @@ kotlinx-serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-
 androidx-rules = { group = "androidx.test", name = "rules", version.ref = "rules" }
 androidx-window = { module = "androidx.window:window", version.ref = "window" }
 androidx-window-core = { module = "androidx.window:window-core", version.ref = "window" }
-androidx-xr-scenecore = { module = "androidx.xr.scenecore:scenecore", version.ref = "xr" }
-androidx-xr-compose = { module = "androidx.xr.compose:compose", version.ref = "xr" }
-androidx-xr-compose-material3 = { module = "androidx.xr.compose.material3:material3", version.ref = "xr-material3" }
+androidx-xr-scenecore = { module = "androidx.xr.scenecore:scenecore", version.ref = "xr-scenecore" }
+androidx-xr-compose = { module = "androidx.xr.compose:compose", version.ref = "xr-compose" }
 screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "screenshot"}
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview", version.ref = "ui-tooling-preview" }
 androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling", version.ref = "ui-tooling" }

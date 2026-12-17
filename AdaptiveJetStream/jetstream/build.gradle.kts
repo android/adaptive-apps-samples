@@ -200,7 +200,6 @@ dependencies {
     // XR
     implementation(libs.androidx.xr.scenecore)
     implementation(libs.androidx.xr.compose)
-    implementation(libs.androidx.xr.compose.material3)
 
     // Concurrency & coroutine
     implementation(libs.androidx.concurrent.futures.ktx)
