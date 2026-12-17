@@ -19,6 +19,13 @@ https://www.apache.org/licenses/LICENSE-2.0
 
     <style name="Theme.JetStream" parent="android:Theme.Material.Light.NoActionBar" />
 
+    <style name="Theme.JetStream.Glasses" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/jetstream_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_play_circle</item>

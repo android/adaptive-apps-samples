@@ -57,9 +57,10 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.PlayerSurface
 import androidx.media3.ui.compose.modifiers.resizeWithContentScale
-import androidx.xr.compose.platform.LocalSpatialConfiguration
-import androidx.xr.compose.spatial.ContentEdge
+import androidx.xr.compose.platform.LocalSession
 import androidx.xr.compose.spatial.Orbiter
+import androidx.xr.compose.spatial.OrbiterDefaults
+import androidx.xr.compose.spatial.OrbiterPosition
 import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialExternalSurface
 import androidx.xr.compose.subspace.SpatialPanel
@@ -68,6 +69,8 @@ import androidx.xr.compose.subspace.layout.fillMaxSize
 import androidx.xr.compose.subspace.layout.height
 import androidx.xr.compose.subspace.layout.offset
 import androidx.xr.compose.subspace.layout.width
+import androidx.xr.compose.unit.DpVolumeOffset
+import androidx.xr.scenecore.scene
 import com.google.jetstream.R
 import com.google.jetstream.data.entities.MovieDetails
 import com.google.jetstream.data.entities.StereoscopicVisionType
@@ -208,11 +211,11 @@ private fun VideoPlayer(
 
     val hasXrSpatialFeature = hasXrSpatialFeature()
     val isSpatialUiEnabled = isSpatialUiEnabled()
-    val spatialConfiguration = LocalSpatialConfiguration.current
+    val session = LocalSession.current
 
     val focusRequester = remember { FocusRequester() }
 
-    val keyboardShortcuts = remember {
+    val keyboardShortcuts = remember(activity, hasXrSpatialFeature, isSpatialUiEnabled, session) {
         listOf(
             KeyboardShortcut(
                 key = Key.F,
@@ -223,11 +226,11 @@ private fun VideoPlayer(
                         }
 
                         isSpatialUiEnabled -> {
-                            spatialConfiguration.requestHomeSpaceMode()
+                            session?.scene?.requestHomeSpace()
                         }
 
                         else -> {
-                            spatialConfiguration.requestFullSpaceMode()
+                            session?.scene?.requestFullSpace()
                         }
                     }
                 }
@@ -529,8 +532,10 @@ private fun SpatialVideoPlayerControls(
         videoPlayerState.isControlsVisible
     ) {
         Orbiter(
-            position = ContentEdge.Bottom,
-            offset = 200.dp
+            position = OrbiterPosition.BottomCenter(
+                verticalEdgeAlignment = OrbiterPosition.EdgeAlignment.Outside,
+                offset = DpVolumeOffset(y = (-200).dp, z = OrbiterDefaults.Elevation)
+            )
         ) {
             Box(
                 modifier = Modifier

@@ -85,6 +85,19 @@ https://www.apache.org/licenses/LICENSE-2.0
                 android:value="XR_ACTIVITY_START_MODE_FULL_SPACE_MANAGED" />
         </activity>
 
+        <activity
+            android:name=".GlassesActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:requiredDisplayCategory="android.hardware.display.category.XR_PROJECTED"
+            android:theme="@style/Theme.JetStream.Glasses"
+            tools:targetApi="34">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.XR_PROJECTED_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".PlaybackService"
             android:foregroundServiceType="mediaPlayback"

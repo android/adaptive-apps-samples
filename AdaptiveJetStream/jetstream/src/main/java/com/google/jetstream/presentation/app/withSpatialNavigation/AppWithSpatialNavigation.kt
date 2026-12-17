@@ -29,7 +29,6 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -39,17 +38,18 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.xr.compose.material3.ExperimentalMaterial3XrApi
-import androidx.xr.compose.material3.NavigationRail
-import androidx.xr.compose.platform.LocalSpatialConfiguration
-import androidx.xr.compose.platform.SpatialConfiguration
-import androidx.xr.compose.spatial.ApplicationSubspace
-import androidx.xr.compose.subspace.MovePolicy
-import androidx.xr.compose.subspace.ResizePolicy
+import androidx.xr.compose.material3.SpatialNavigationRail
+import androidx.xr.compose.platform.LocalSession
+import androidx.xr.compose.spatial.Subspace
 import androidx.xr.compose.subspace.SpatialPanel
 import androidx.xr.compose.subspace.layout.SubspaceModifier
 import androidx.xr.compose.subspace.layout.height
+import androidx.xr.compose.subspace.layout.movable
+import androidx.xr.compose.subspace.layout.resizable
 import androidx.xr.compose.subspace.layout.width
 import androidx.xr.compose.unit.DpVolumeSize
+import androidx.xr.runtime.Session
+import androidx.xr.scenecore.scene
 import com.google.jetstream.R
 import com.google.jetstream.presentation.app.AppState
 import com.google.jetstream.presentation.app.withNavigationSuiteScaffold.EnableProminentMovieListOverride
@@ -84,7 +84,6 @@ fun AppWithSpatialNavigation(
 }
 
 
-@OptIn(ExperimentalMaterial3XrApi::class)
 @Composable
 fun SpatialNavigationLayout(
     selectedScreen: Screens,
@@ -96,18 +95,13 @@ fun SpatialNavigationLayout(
     modifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val resizePolicy = remember {
-        ResizePolicy(minimumSize = DpVolumeSize(800.dp, 800.dp, 0.dp))
-    }
-    val dragPolicy = remember {
-        MovePolicy()
-    }
-
-    ApplicationSubspace {
+    Subspace {
         SpatialPanel(
-            resizePolicy = resizePolicy,
-            dragPolicy = dragPolicy,
-            modifier = SubspaceModifier.width(1280.dp).height(900.dp)
+            modifier = SubspaceModifier
+                .width(1280.dp)
+                .height(900.dp)
+                .movable()
+                .resizable(minimumSize = DpVolumeSize(800.dp, 800.dp, 0.dp))
         ) {
             Scaffold(
                 topBar = {
@@ -149,13 +143,13 @@ fun SpatialNavigationLayout(
 private fun NavigationInObiter(
     screens: List<Screens>,
     currentScreen: Screens,
-    spatialConfiguration: SpatialConfiguration = LocalSpatialConfiguration.current,
+    session: Session? = LocalSession.current,
     onScreenSelected: (Screens) -> Unit = {}
 ) {
     NavigationRailInObiter(
         screens = screens,
         currentScreen = currentScreen,
-        spatialConfiguration = spatialConfiguration,
+        session = session,
         onScreenSelected = onScreenSelected
     )
 }
@@ -165,10 +159,10 @@ private fun NavigationInObiter(
 private fun NavigationRailInObiter(
     screens: List<Screens>,
     currentScreen: Screens,
-    spatialConfiguration: SpatialConfiguration = LocalSpatialConfiguration.current,
+    session: Session? = LocalSession.current,
     onScreenSelected: (Screens) -> Unit = {}
 ) {
-    NavigationRail {
+    SpatialNavigationRail {
         screens.forEach { screen ->
             val isSelected = screen == currentScreen
             NavigationRailItem(
@@ -192,7 +186,7 @@ private fun NavigationRailInObiter(
         }
         NavigationRailItem(
             selected = false,
-            onClick = spatialConfiguration::requestHomeSpaceMode,
+            onClick = { session?.scene?.requestHomeSpace() },
             icon = {
                 Icon(
                     imageVector = ImageVector.vectorResource(R.drawable.ic_collapse_content),
