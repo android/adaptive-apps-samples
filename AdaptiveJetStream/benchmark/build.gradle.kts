@@ -1,4 +1,6 @@
 import com.android.build.api.dsl.ManagedVirtualDevice
+import com.android.build.api.dsl.TestExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 /*
  * Copyright 2023 Google LLC
@@ -18,23 +20,26 @@ import com.android.build.api.dsl.ManagedVirtualDevice
 
 plugins {
     alias(libs.plugins.android.test)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.androidx.baselineprofile)
 }
 
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
+
+    compilerOptions {
+        languageVersion = KotlinVersion.KOTLIN_2_3
+    }
 }
 
-android {
+configure<TestExtension> {
     namespace = "com.google.jetstream.benchmark"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 28
-        targetSdk = 35
+        targetSdk = 37
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
@@ -45,7 +50,7 @@ android {
         buildConfig = true
     }
 
-    testOptions.managedDevices.devices {
+    testOptions.managedDevices.allDevices {
         create<ManagedVirtualDevice>("tvApi34") {
             device = "Television (1080p)"
             apiLevel = 34

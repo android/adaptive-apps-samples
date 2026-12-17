@@ -1,4 +1,6 @@
+import com.android.build.api.dsl.ApplicationExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 /*
  * Copyright 2023 Google LLC
@@ -17,7 +19,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
  */
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.hilt)
@@ -32,19 +33,24 @@ kotlin {
     jvmToolchain(21)
 
     compilerOptions {
+        languageVersion = KotlinVersion.KOTLIN_2_3
         jvmTarget = JvmTarget.JVM_21
     }
 }
 
-android {
+configure<ApplicationExtension> {
     namespace = "com.google.jetstream"
-    // Needed for latest androidx snapshot build
-    compileSdk = 36
+    // Needed for Jetpack Compose Glimmer and latest AndroidX libraries
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.google.jetstream"
         minSdk = 28
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -119,10 +125,10 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         "**/*_MembersInjector*.*"
     )
 
-    val javaClasses = fileTree("${project.layout.buildDirectory.get()}/intermediates/javac/debug/classes") {
+    val javaClasses = fileTree("${project.layout.buildDirectory.get()}/intermediates/javac/debug/compileDebugJavaWithJavac/classes") {
         exclude(fileFilter)
     }
-    val kotlinClasses = fileTree("${project.layout.buildDirectory.get()}/tmp/kotlin-classes/debug") {
+    val kotlinClasses = fileTree("${project.layout.buildDirectory.get()}/intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes") {
         exclude(fileFilter)
     }
 
@@ -201,6 +207,9 @@ dependencies {
     implementation(libs.androidx.xr.scenecore)
     implementation(libs.androidx.xr.compose)
     implementation(libs.androidx.xr.compose.material3)
+    implementation(libs.androidx.xr.glimmer)
+    implementation(libs.androidx.xr.glimmer.google.fonts)
+    implementation(libs.androidx.xr.projected)
 
     // Concurrency & coroutine
     implementation(libs.androidx.concurrent.futures.ktx)

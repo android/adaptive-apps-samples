@@ -23,8 +23,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cast
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
@@ -32,11 +37,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.google.jetstream.R
 import com.google.jetstream.presentation.app.AppState
 import com.google.jetstream.presentation.components.KeyboardShortcut
 import com.google.jetstream.presentation.components.feature.hasXrSpatialFeature
+import com.google.jetstream.presentation.components.feature.launchGlassesActivity
+import com.google.jetstream.presentation.components.feature.rememberIsProjectedGlassesConnected
 import com.google.jetstream.presentation.components.handleKeyboardShortcuts
 import com.google.jetstream.presentation.screens.Screens
 
@@ -48,6 +58,14 @@ fun AppWithNavigationSuiteScaffold(
     keyboardShortcuts: List<KeyboardShortcut> = emptyList(),
     content: @Composable (PaddingValues) -> Unit
 ) {
+    val hasXrSpatialFeature = hasXrSpatialFeature()
+    val isGlassesConnected = if (hasXrSpatialFeature) {
+        false
+    } else {
+        rememberIsProjectedGlassesConnected()
+    }
+    val context = LocalContext.current
+
     EnableProminentMovieListOverride {
         NavigationSuiteScaffoldLayout(
             keyboardShortcuts = keyboardShortcuts,
@@ -63,13 +81,20 @@ fun AppWithNavigationSuiteScaffold(
                         }
                     },
                 )
-                if (hasXrSpatialFeature()) {
+                if (hasXrSpatialFeature) {
                     RequestFullSpaceModeItem()
                 }
             },
             content = content,
+            floatingActionButton = {
+                if (!hasXrSpatialFeature && appState.isNavigationVisible) {
+                    LaunchOnGlassesButton(
+                        enabled = isGlassesConnected,
+                        onClick = { launchGlassesActivity(context) },
+                    )
+                }
+            },
             topBar = {
-                val hasXrSpatialFeature = hasXrSpatialFeature()
 
                 // TODO: This is specific to XR home-space mode
                 val topBarPaddingTop = remember(hasXrSpatialFeature) {
@@ -107,6 +132,26 @@ fun AppWithNavigationSuiteScaffold(
 }
 
 @Composable
+fun LaunchOnGlassesButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FilledTonalButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Cast,
+            contentDescription = null,
+            modifier = Modifier.padding(end = 8.dp),
+        )
+        Text(text = stringResource(R.string.launch_on_glasses))
+    }
+}
+
+@Composable
 fun NavigationSuiteScaffoldLayout(
     isNavigationVisible: Boolean,
     modifier: Modifier = Modifier,
@@ -114,6 +159,7 @@ fun NavigationSuiteScaffoldLayout(
     navigationItems: @Composable () -> Unit,
     content: @Composable ((padding: PaddingValues) -> Unit),
     topBar: @Composable () -> Unit,
+    floatingActionButton: @Composable () -> Unit = {},
 ) {
     Surface {
         val navigationSuiteScaffoldState = rememberNavigationSuiteScaffoldState()
@@ -132,7 +178,8 @@ fun NavigationSuiteScaffoldLayout(
         ) {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
-                topBar = topBar
+                topBar = topBar,
+                floatingActionButton = floatingActionButton,
             ) { paddingValues ->
                 content(paddingValues)
             }

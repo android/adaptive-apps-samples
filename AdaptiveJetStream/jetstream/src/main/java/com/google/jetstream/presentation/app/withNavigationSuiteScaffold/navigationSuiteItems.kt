@@ -27,8 +27,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import androidx.xr.compose.platform.LocalSpatialConfiguration
-import androidx.xr.compose.platform.SpatialConfiguration
+import androidx.xr.compose.platform.LocalSession
+import androidx.xr.runtime.Session
+import androidx.xr.scenecore.scene
 import com.google.jetstream.R
 import com.google.jetstream.presentation.screens.Screens
 
@@ -59,11 +60,11 @@ fun AdaptiveAppNavigationItems(
 
 @Composable
 fun RequestFullSpaceModeItem(
-    spatialConfiguration: SpatialConfiguration = LocalSpatialConfiguration.current
+    session: Session? = LocalSession.current
 ) {
     NavigationSuiteItem(
         selected = false,
-        onClick = spatialConfiguration::requestFullSpaceMode,
+        onClick = { session?.scene?.requestFullSpace() },
         icon = {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_expand_content),
